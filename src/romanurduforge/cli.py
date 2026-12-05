@@ -71,7 +71,42 @@ def build_parser():
     p.add_argument("word", help="The word to key.")
     p.add_argument("other", nargs="?",
                    help="Optional second word: compare the two sounds.")
+
+    sub.add_parser("demo", help="Print a worked example through every feature.")
     return parser
+
+
+def cmd_demo():
+    """Run one example sentence through every feature and print it."""
+    from romanurduforge import (
+        clean_chat, code_mixing, correct, detect, keywords, normalize,
+        phonetic, roundtrip, sentiment, sounds_like, stats, to_roman,
+        to_urdu, translate, translate_word,
+    )
+    from romanurduforge.data.demo import DEMO_SENTENCES
+
+    print(f"RomanUrduForge {__version__} — worked example")
+    print("=" * 60)
+    sentence = DEMO_SENTENCES[0]
+    print(f"Original   : {sentence}")
+    print(f"Normalized : {normalize(sentence)}")
+    print(f"Clean chat : {clean_chat(sentence)}")
+    print(f"Urdu script: {to_urdu(sentence)}")
+    print(f"Back to Roman: {to_roman(to_urdu(sentence))}")
+    print(f"Detected   : {detect(sentence)}")
+    print(f"Sentiment  : {sentiment(sentence)}")
+    print(f"Gloss      : {translate(sentence)['gloss']}")
+    print(f"Stats      : {stats(sentence)}")
+    print(f"Code mixing: {code_mixing(sentence)}")
+    print(f"Keywords   : {keywords(normalize(sentence), n=3)}")
+    print(f"Correct    : mujhee -> {correct('mujhee')}")
+    print(f"Phonetic   : phir={phonetic('phir')}, fir={phonetic('fir')}, "
+          f"alike={sounds_like('phir', 'fir')}")
+    print(f"Word       : {translate_word('mujhe')}")
+    result = roundtrip(DEMO_SENTENCES[5])  # pure Roman Urdu, not mixed text
+    print(f"Round trip : {result['recovered']}/{result['total']} words "
+          f"recovered ({result['rate'] * 100:.1f}%)")
+    return 0
 
 
 def main(argv=None):
@@ -142,6 +177,8 @@ def main(argv=None):
             print("Sounds alike!" if sounds_like(args.word, args.other)
                   else "Sound different.")
         return 0
+    if args.command == "demo":
+        return cmd_demo()
     parser.print_help()
     return 0
 
