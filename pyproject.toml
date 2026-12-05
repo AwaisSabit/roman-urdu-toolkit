@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "ruforge"
+name = "romanurduforge"
 version = "1.0.0"
-description = "RuForge — a pure Python toolkit for Roman Urdu text: normalize, transliterate, correct, translate, and analyse it."
+description = "RomanUrduForge — a pure Python toolkit for Roman Urdu text: normalize, transliterate, correct, translate, and analyse it."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
@@ -20,7 +20,7 @@ classifiers = [
 ]
 
 [project.scripts]
-ruforge = "ruforge.cli:main"
+romanurduforge = "romanurduforge.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/AwaisSabit/roman-urdu-toolkit"
