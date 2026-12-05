@@ -19,7 +19,7 @@ POSITIVE_WORDS = {
     "kamyaabi", "taraqqi", "izzat", "pyaara", "pyari", "pyara", "dost",
     "yaar", "sacha", "sachi", "wafa", "aman", "sukoon", "chain", "rahat",
     "aaram", "sehat", "tandrust", "taqat", "himmat", "umeed", "khwab",
-    "dua", "barkat", "rehmat", "salam", "adaab", "eid", "jumma",
+    "dua", "barkat", "rehmat",
     "khushgawar", "dilchaspi", "umeedwaar", "naik", "achai", "bhalai",
     "mohsin", "dostana", "mehman", "nawazi", "mehmannawazi", "tohfa",
     "inaam", "tareef", "wah", "shabash", "zindabad", "jeet", "fatah",

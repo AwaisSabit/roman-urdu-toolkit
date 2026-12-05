@@ -13,7 +13,7 @@ ROMAN_MARKERS = {
     "kahan", "kyun", "kaise", "kitna", "kitne", "hai", "hain", "tha", "thi",
     "nahi", "nahin", "bohat", "bohot", "acha", "achi", "ache",
     "ka", "ki", "ke", "se", "mein", "aur", "lekin", "magar", "agar", "jab",
-    "to", "bhi", "wala", "wali", "raha", "rahi", "rahe", "hoga", "chahiye",
+    "bhi", "wala", "wali", "raha", "rahi", "rahe", "hoga", "chahiye",
     "khana", "peena", "jana", "aana", "karna", "bolna", "sunna", "dekhna",
     "ghar", "aaj", "kal", "abhi", "phir", "kabhi", "hamesha", "subah",
     "shaam", "raat", "din", "bhai", "behan", "ammi", "abbu", "dost", "yaar",
@@ -31,8 +31,15 @@ ENGLISH_MARKERS = {
     "tomorrow", "please", "thanks", "hello", "really", "just", "also",
     "then", "there", "here", "about", "into", "over", "under", "after",
     "before", "because", "people", "time", "day", "night", "morning",
-    "school", "work", "home", "food", "water", "book", "friend", "family",
+    "work", "home", "food", "water", "book", "friend", "family",
+    "i", "me", "my", "we", "he", "him", "his", "she", "her", "they",
+    "them", "their", "it", "its", "am", "homework", "tonight", "complete",
+    "gym", "join", "wish", "luck", "exciting", "won", "ten", "runs", "by",
 }
+
+# "school" is deliberately NOT an English marker: it is a loanword used
+# constantly in Roman Urdu ("main school ja raha hoon"). "to" is likewise
+# not a Roman Urdu marker: English "to" is far more common than Roman "to".
 
 _WORD_RE = re.compile(r"[A-Za-z']+")
 _URDU_SCRIPT_RE = re.compile(r"[\u0600-\u06FF]")

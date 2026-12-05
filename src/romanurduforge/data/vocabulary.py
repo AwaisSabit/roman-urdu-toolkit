@@ -482,5 +482,10 @@ VOCABULARY = {
     "bani": ("بنی", "made / became (feminine)", ["bani"]),
     "jeena": ("جینا", "to live", ["jeena", "jina"]),
     "marna": ("مرنا", "to die", ["marna"]),
+    "ne": ("نے", "ergative marker", ["ne"]),
+    "banaya": ("بنایا", "made (masculine)", ["banaya"]),
+    "gaye": ("گئے", "went (plural)", ["gaye"]),
+    "di": ("دی", "gave (feminine)", ["di"]),
+    "sach": ("سچ", "truth / true", ["sach", "such"]),
 }
 
