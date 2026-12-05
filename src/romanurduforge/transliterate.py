@@ -31,6 +31,68 @@ _ROMAN_TO_URDU_LETTERS = {
 
 _WORD_RE = re.compile(r"[A-Za-z']+|[^A-Za-z']+")
 
+# Urdu script characters back to Roman letters. "و" becomes "o" (the
+# dictionary lookup handles known words exactly, so this only affects
+# unknown words). "ھ" (do-chashmi he) becomes "h", so "کھ" reads back as "kh".
+_URDU_TO_ROMAN = {
+    "ا": "a", "آ": "aa", "ب": "b", "پ": "p", "ت": "t", "ٹ": "t",
+    "ث": "s", "ج": "j", "چ": "ch", "ح": "h", "خ": "kh", "د": "d",
+    "ڈ": "d", "ذ": "z", "ر": "r", "ڑ": "r", "ز": "z", "ژ": "zh",
+    "س": "s", "ش": "sh", "ص": "s", "ض": "z", "ط": "t", "ظ": "z",
+    "ع": "a", "غ": "gh", "ف": "f", "ق": "q", "ک": "k", "گ": "g",
+    "ل": "l", "م": "m", "ن": "n", "ں": "n", "و": "o", "ہ": "h",
+    "ھ": "h", "ء": "", "ی": "i", "ے": "e", "ؤ": "o", "ئ": "i",
+}
+
+# Only characters in this map count as Urdu letters for tokenizing, so
+# Arabic-block punctuation such as "؟" (question mark) and "۔" (full stop)
+# stays separate from the word next to it.
+_URDU_WORD_RE = re.compile(
+    "[" + "".join(_URDU_TO_ROMAN.keys()) + "]+|[^" + "".join(_URDU_TO_ROMAN.keys()) + "]+"
+)
+
+
+def _build_reverse_vocabulary():
+    """Urdu script -> canonical Roman spelling, first entry wins.
+
+    A few Urdu words spell two Roman words the same way ("اس" is both "is"
+    and "us", "کیا" is both "kya" and "kiya"); the first, most common
+    spelling wins.
+    """
+    reverse = {}
+    for canonical, (urdu, _english, _variants) in VOCABULARY.items():
+        reverse.setdefault(urdu, canonical)
+    return reverse
+
+
+_REVERSE_VOCABULARY = _build_reverse_vocabulary()
+
+
+def _urdu_word_to_roman(word):
+    """Convert one Urdu script word to Roman letters by character mapping."""
+    return "".join(_URDU_TO_ROMAN.get(ch, ch) for ch in word)
+
+
+def to_roman_word(word):
+    """Convert one Urdu script word back to Roman Urdu (dictionary first)."""
+    canonical = _REVERSE_VOCABULARY.get(word)
+    if canonical is not None:
+        return canonical
+    return _urdu_word_to_roman(word)
+
+
+def to_roman(text):
+    """Convert Urdu script text back to Roman Urdu, keeping punctuation."""
+    if not text:
+        return text
+    parts = []
+    for token in _URDU_WORD_RE.findall(text):
+        if token and "\u0600" <= token[0] <= "\u06FF":
+            parts.append(to_roman_word(token))
+        else:
+            parts.append(token)
+    return "".join(parts)
+
 
 def _roman_word_to_urdu(word):
     """Convert one Roman word to Urdu script by character mapping."""
