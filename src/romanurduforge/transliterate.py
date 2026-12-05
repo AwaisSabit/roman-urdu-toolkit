@@ -94,6 +94,27 @@ def to_roman(text):
     return "".join(parts)
 
 
+def roundtrip(text):
+    """Transliterate Roman -> Urdu -> Roman and measure what survives.
+
+    Returns a dict with the text that came back, how many words came back
+    identical, the total word count, and the recovery rate. This is a real
+    quality measure for the two transliterators: dictionary words should
+    survive, unknown words often do not.
+    """
+    if not text:
+        return {"back": "", "recovered": 0, "total": 0, "rate": 0.0}
+    urdu = to_urdu(text)
+    back = to_roman(urdu)
+    original_words = [w.lower() for w in _WORD_RE.findall(text) if w[0].isalpha()]
+    back_words = [w.lower() for w in _WORD_RE.findall(back) if w[0].isalpha()]
+    total = len(original_words)
+    recovered = sum(1 for a, b in zip(original_words, back_words) if a == b)
+    rate = recovered / total if total else 0.0
+    return {"back": back, "recovered": recovered, "total": total,
+            "rate": round(rate, 3), "urdu": urdu}
+
+
 def _roman_word_to_urdu(word):
     """Convert one Roman word to Urdu script by character mapping."""
     lowered = word.lower()

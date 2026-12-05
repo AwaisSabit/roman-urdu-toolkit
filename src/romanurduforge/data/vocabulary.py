@@ -367,6 +367,7 @@ VOCABULARY = {
     "thi": ("تھی", "was (feminine)", ["thi"]),
     "the": ("تھے", "were", ["the"]),
     "ho": ("ہو", "be", ["ho"]),
+    "hoon": ("ہوں", "am (first person)", ["hoon", "hun", "hoon"]),
     "hoga": ("ہوگا", "will be", ["hoga"]),
     "raha": ("رہا", "staying (masculine)", ["raha"]),
     "rahi": ("رہی", "staying (feminine)", ["rahi"]),
