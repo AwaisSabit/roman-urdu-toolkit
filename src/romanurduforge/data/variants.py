@@ -11,7 +11,11 @@ not a variant of "hai", "or" is not a variant of "aur", and "so" is not a
 variant of "sau" — the normalizer must never rewrite those.
 """
 
+import re
+
 from romanurduforge.data.vocabulary import VOCABULARY
+
+_REPEAT_RE = re.compile(r"(.)\1{2,}")
 
 EXTRA_VARIANTS = {
     # Doubled letters and stretched spellings
@@ -67,7 +71,7 @@ EXTRA_VARIANTS = {
     "kuchh": "kuch", "kuchhh": "kuch",
     "koii": "koi", "koiii": "koi",
     # Common typos and chat spellings
-    "accha": "acha",
+    "accha": "acha", "achhaa": "acha",
     "bohot": "bohat", "bohut": "bohat", "bahut": "bohat",
     "mujhay": "mujhe", "mujhy": "mujhe",
     "krna": "karna", "krta": "karta", "krti": "karti",
@@ -83,7 +87,10 @@ def _build_variants():
     """Invert the vocabulary variant lists, then layer the extras on top.
 
     A variant that is itself a canonical vocabulary word is skipped, so a
-    real word is never rewritten into a different word.
+    real word is never rewritten into a different word. For every variant
+    with a stretched letter run, its collapsed form (at most two of the
+    same letter) is mapped too, so "bohatttt" and "bohattt" both reach
+    "bohat" no matter how many times the letter was typed.
     """
     mapping = {}
     for canonical, (_urdu, _english, variants) in VOCABULARY.items():
@@ -93,6 +100,10 @@ def _build_variants():
     for variant, canonical in EXTRA_VARIANTS.items():
         if variant not in VOCABULARY:
             mapping.setdefault(variant, canonical)
+    for variant, canonical in list(mapping.items()):
+        collapsed = _REPEAT_RE.sub(r"\1\1", variant)
+        if collapsed != variant and collapsed not in VOCABULARY:
+            mapping.setdefault(collapsed, canonical)
     return mapping
 
 
