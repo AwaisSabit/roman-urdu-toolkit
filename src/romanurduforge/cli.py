@@ -58,6 +58,19 @@ def build_parser():
 
     p = sub.add_parser("sentiment", help="Score the sentiment of a text.")
     p.add_argument("text", help="The text to score.")
+
+    p = sub.add_parser("translate", help="Give a word-by-word English gloss.")
+    p.add_argument("text", help="The Roman Urdu text to translate.")
+    p.add_argument("--word", action="store_true",
+                   help="Translate a single word instead of a sentence.")
+
+    p = sub.add_parser("stats", help="Show statistics for a text.")
+    p.add_argument("text", help="The text to analyse.")
+
+    p = sub.add_parser("phonetic", help="Show the sound key of a word.")
+    p.add_argument("word", help="The word to key.")
+    p.add_argument("other", nargs="?",
+                   help="Optional second word: compare the two sounds.")
     return parser
 
 
@@ -100,6 +113,34 @@ def main(argv=None):
         result = sentiment(args.text)
         print(f"{result['label']} (score {result['score']}, "
               f"positive {result['positive']}, negative {result['negative']})")
+        return 0
+    if args.command == "translate":
+        from romanurduforge.translate import translate, translate_word
+        if args.word:
+            entry = translate_word(args.text)
+            if entry is None:
+                print(f"No entry for '{args.text}'.")
+            else:
+                print(f"{entry['roman']} ({entry['urdu']}): {entry['english']}")
+            return 0
+        result = translate(args.text)
+        print(result["gloss"])
+        if result["unknown"]:
+            print(f"Unknown words: {', '.join(result['unknown'])}")
+        return 0
+    if args.command == "stats":
+        from romanurduforge.stats import stats
+        result = stats(args.text)
+        for key, value in result.items():
+            print(f"{key}: {value}")
+        return 0
+    if args.command == "phonetic":
+        from romanurduforge.phonetic import phonetic, sounds_like
+        print(f"{args.word}: {phonetic(args.word)}")
+        if args.other:
+            print(f"{args.other}: {phonetic(args.other)}")
+            print("Sounds alike!" if sounds_like(args.word, args.other)
+                  else "Sound different.")
         return 0
     parser.print_help()
     return 0
