@@ -47,6 +47,17 @@ def build_parser():
     p.add_argument("--operation", default="normalize",
                    choices=["normalize", "to_urdu", "to_roman", "detect", "sentiment"],
                    help="Operation to apply to each line (default: normalize).")
+
+    p = sub.add_parser("detect", help="Detect the language of a text.")
+    p.add_argument("text", help="The text to detect.")
+
+    p = sub.add_parser("correct", help="Suggest spelling corrections for a word.")
+    p.add_argument("word", help="The word to correct.")
+    p.add_argument("--text", action="store_true",
+                   help="Correct a whole sentence instead of one word.")
+
+    p = sub.add_parser("sentiment", help="Score the sentiment of a text.")
+    p.add_argument("text", help="The text to score.")
     return parser
 
 
@@ -64,6 +75,31 @@ def main(argv=None):
         result = process_file(args.input, args.operation, args.output)
         print(f"Processed {result['lines']} lines with '{args.operation}' "
               f"-> {args.output}")
+        return 0
+    if args.command == "detect":
+        from romanurduforge.detect import detect
+        result = detect(args.text)
+        print(f"{result['label']} (confidence {result['confidence']}, "
+              f"roman markers {result['roman_markers']}, "
+              f"english markers {result['english_markers']})")
+        return 0
+    if args.command == "correct":
+        from romanurduforge.correct import correct, correct_text
+        if args.text:
+            print(correct_text(args.word))
+            return 0
+        suggestions = correct(args.word)
+        if not suggestions:
+            print(f"No suggestion for '{args.word}'.")
+        else:
+            for word, distance in suggestions:
+                print(f"{word} (distance {distance})")
+        return 0
+    if args.command == "sentiment":
+        from romanurduforge.sentiment import sentiment
+        result = sentiment(args.text)
+        print(f"{result['label']} (score {result['score']}, "
+              f"positive {result['positive']}, negative {result['negative']})")
         return 0
     parser.print_help()
     return 0
